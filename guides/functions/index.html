@@ -135,7 +135,11 @@
 <span class="line"></span></code></pre>
 <p>Collection operations use the information they need. <code>length</code> can count a list with pending elements, and <code>keys</code> can return a known map’s keys while its values await apply. <code>values</code>, <code>concat</code>, <code>lookup</code>, and <code>map</code> preserve pending selected values and their dependencies. <code>flatten</code> needs the inner collection shapes for the level it flattens. Scalar operations such as <code>join</code> need their element values before evaluation.</p>
 <p>These operations accept ordinary values. A <code>let</code>-bound resource loop is a structural handle, so <code>length(rs)</code> and <code>keys(rs)</code> are invalid. Select instance attributes or build an explicit collection first. A simple list loop needs the actual String elements for its keys even when <code>length(list)</code> can already return a count; use <code>(i, x)</code> for positional iteration over pending elements. String keys must also round-trip through state address canonicalization and decomposition; use <code>(i, x)</code> for keys rejected until <a href="https://github.com/carina-rs/carina/issues/4552">carina#4552</a> fixes escaping.</p>
-<p>A secret passed through a typed function parameter or return keeps its input timing. A <code>String</code> annotation does not force a secret containing a resource reference to evaluate during validation.</p>
+<p>Function parameters, defaults, local bindings and return expressions must be
+public. To protect a computed resource input, put the function call inside
+<code>secret(...)</code> at the consuming attribute, such as
+<code>comment = secret(upper(producer.identifier))</code>. A <code>String</code> annotation does not
+make a pending public reference available during validation.</p>
 <p>This does not make an arbitrary provider output’s membership known. A loop over <code>keys(resource.tags)</code> still requires the map’s keys to be available at that loop’s supported expansion boundary.</p>
 <h3 id="numeric-functions">Numeric functions</h3>
 <div class="table-scroll">
@@ -214,11 +218,25 @@
 
 
 
-<table><thead><tr><th>Function</th><th>Signature</th><th>Description</th></tr></thead><tbody><tr><td><code>env</code></td><td><code>env(name) -> String</code></td><td>Reads an environment variable as an ordinary string</td></tr><tr><td><code>secret</code></td><td><code>secret(value) -> Secret</code></td><td>Marks a value as secret (stored as hash in state)</td></tr><tr><td><code>decrypt</code></td><td><code>decrypt(ciphertext, key?) -> Secret</code></td><td>Decrypts base64 ciphertext with host-side AWS KMS; returns a masked secret stored as a hash in state</td></tr></tbody></table></div>
+<table><thead><tr><th>Function</th><th>Signature</th><th>Description</th></tr></thead><tbody><tr><td><code>env</code></td><td><code>env(name) -> String</code></td><td>Reads an environment variable as an ordinary string</td></tr><tr><td><code>secret</code></td><td><code>secret(value)</code></td><td>Protects a scalar resource attribute or literal map/struct field; state stores a hash</td></tr><tr><td><code>decrypt</code></td><td><code>decrypt(ciphertext, key?)</code></td><td>Decrypts with host-side AWS KMS at the same allowed positions; state stores a hash</td></tr></tbody></table></div>
 <p><code>env()</code> returns an ordinary string that can appear in diagnostics and plan output.
-An environment variable that must stay hidden is written <code>secret(env('NAME'))</code>:</p>
-<pre class="astro-code carina-dark" style="background-color:#1e293b;color:#f1f5f9; overflow-x: auto;" tabindex="0" data-language="crn"><code><span class="line"><span style="color:#FBBF24">let</span><span style="color:#94A3B8"> password</span><span style="color:#FBBF24"> =</span><span style="color:#94A3B8"> secret</span><span style="color:#F1F5F9">(</span><span style="color:#94A3B8">env</span><span style="color:#F1F5F9">(</span><span style="color:#86EFAC">'DB_PASSWORD'</span><span style="color:#F1F5F9">))</span></span>
+An environment variable that must stay hidden is written <code>secret(env('NAME'))</code>
+directly at the consuming resource attribute. With <code>provider mock {}</code>:</p>
+<pre class="astro-code carina-dark" style="background-color:#1e293b;color:#f1f5f9; overflow-x: auto;" tabindex="0" data-language="crn"><code><span class="line"><span style="color:#94A3B8">mock</span><span style="color:#F1F5F9">.</span><span style="color:#94A3B8">test</span><span style="color:#F1F5F9">.</span><span style="color:#94A3B8">resource</span><span style="color:#F1F5F9"> {</span></span>
+<span class="line"><span style="color:#94A3B8">  name</span><span style="color:#FBBF24"> =</span><span style="color:#86EFAC"> 'database'</span></span>
+<span class="line"><span style="color:#94A3B8">  password</span><span style="color:#FBBF24"> =</span><span style="color:#94A3B8"> secret</span><span style="color:#F1F5F9">(</span><span style="color:#94A3B8">env</span><span style="color:#F1F5F9">(</span><span style="color:#86EFAC">'DB_PASSWORD'</span><span style="color:#F1F5F9">))</span></span>
+<span class="line"><span style="color:#F1F5F9">}</span></span>
 <span class="line"></span></code></pre>
+<p>Only complete resource attribute values and literal map/struct field values
+along the attribute’s literal path may call <code>secret()</code> or <code>decrypt()</code>, including
+fields in literal lists of structs. An ordinary <code>let</code> value, module value
+argument/output, export, provider configuration, function argument/body or
+enclosing expression cannot contain either call. Secret-authored attributes and nodes containing them cannot
+be read; move reusable public parts into a <code>let</code>. A map/list payload fails at
+validation when its type is known, otherwise during planning before live or
+saved-plan apply can mutate a provider.</p>
+<p>See the <a href="/reference/dsl/built-in-functions/#secret">security function reference</a>
+for allowed and rejected <code>.crn</code> examples with measured validation errors.</p>
 <h2 id="user-defined-functions">User-defined functions</h2>
 <p>Define reusable logic with the <code>fn</code> keyword:</p>
 <pre class="astro-code carina-dark" style="background-color:#1e293b;color:#f1f5f9; overflow-x: auto;" tabindex="0" data-language="crn"><code><span class="line"><span style="color:#FBBF24">fn</span><span style="color:#94A3B8"> tag_name</span><span style="color:#F1F5F9">(</span><span style="color:#94A3B8">env</span><span style="color:#F1F5F9">: String, </span><span style="color:#94A3B8">service</span><span style="color:#F1F5F9">: String): String {</span></span>

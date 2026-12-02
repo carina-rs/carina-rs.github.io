@@ -76,8 +76,9 @@ Older saved plans are rejected; regenerate them with
 <p>Managed-resource observations inherit the configuration’s secret paths in text
 plans, JSON and saved plans, destroy and orphan rows, saved-apply drift text,
 apply diagnostics and provider free text, even when an external system changes
-their contents or structure. This output protection does not apply to data-source read values
-or reference bindings; those retain their existing annotation rules. Provider free-text substitution
+their contents or structure. Data-source read values do not inherit this output
+protection. It grants no permission to read a secret-authored attribute or any
+node containing one in an expression. Provider free-text substitution
 enrolls strings classified secret in the actual sent patch. A change of value kind
 on a path to a configured secret, or a change in the length of a secret-bearing
 list, hides the observed subtree at the first divergence. <code>StringList</code> and <code>List</code>
@@ -90,8 +91,16 @@ A newly hidden container has no stored digest to reuse, so its hash receives a
 fresh random salt on every plan. This protection also applies to values selected
 by <code>ignore_changes</code>; their normal text change rows remain omitted.</p>
 <p>Saved plans never contain secret plaintext. Carina stores each secret as a
-typed placeholder containing only an Argon2id hash, including secrets nested
-inside lists or maps and values derived from <code>decrypt()</code> or other expressions.
+typed placeholder containing only an Argon2id hash. Authored <code>secret()</code> and
+<code>decrypt()</code> calls are allowed only as complete resource attribute values or
+literal map/struct field values along the attribute’s literal path, including
+fields in lists of structs. The payload must be a scalar: known map/list types
+fail validation; unresolved types are checked during planning before any
+provider mutation in live or saved-plan apply. Ordinary expressions, value bindings,
+module arguments/outputs, exports, provider configuration and backend
+configuration cannot contain these calls. Secret-authored attributes and nodes
+containing them cannot be read. Reuse the public part from a <code>let</code>; see
+<a href="/reference/dsl/built-in-functions/#secret">allowed and rejected examples</a>.
 New placeholders use a self-contained PHC string with a randomly generated
 salt and the Argon2id version and cost parameters used to create it. When an
 unchanged secret already exists in state, the plan reuses that exact digest
@@ -102,9 +111,7 @@ and a resource move does not change how a stored digest is verified. For authore
 secrets selected for state writeback, state stores the digest carried by the
 corresponding desired-input placeholder. Protecting a provider observation in a
 plan does not replace the stored authored digest. A placeholder is not a provider
-value and cannot be applied directly. Backend attributes cannot be secret-derived because backend implementations accept only
-ordinary configuration values; validation rejects <code>secret()</code> and <code>decrypt()</code>
-results there.</p>
+value and cannot be applied directly.</p>
 <pre class="astro-code carina-dark" style="background-color:#1e293b;color:#f1f5f9; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#F1F5F9">carina </span><span style="color:#86EFAC">plan</span><span style="color:#86EFAC"> --out</span><span style="color:#86EFAC"> plan.json</span></span>
 <span class="line"><span style="color:#F1F5F9">carina </span><span style="color:#86EFAC">apply</span><span style="color:#86EFAC"> plan.json</span></span>
 <span class="line"></span></code></pre>

@@ -553,7 +553,19 @@ comparison; a temporary failure keeps the message
 <h2 id="long-running-update-and-delete">Long-running update and delete</h2>
 <p><code>update</code> and <code>delete</code> can also return pending with a token and <code>poll_after_secs</code>. The host then calls <code>poll_update</code> or <code>poll_delete</code> with the original request until the operation finishes or the resource’s time budget runs out. <code>poll_update</code> receives the same <code>PollRequest</code> finality as <code>poll_create</code>, and update continuations use <code>Pending::new(token, poll_after_secs)</code>. The update token implements <code>PhasedToken</code>, and <code>Pending::phase()</code> derives its phase from that token. There is no writable phase field or separate read-back constructor, so preserving or rebuilding the same continuation cannot change its phase. Delete uses the separate phase-less <code>PendingDelete</code> type, so it cannot express read-back. The token rules are the same as for create. A provider that finishes every update and delete in one call sets the token types to <code>Never</code>, as this one does.</p>
 <h2 id="secrets">Secrets</h2>
-<p>Create, update and data-source input attributes reach the provider in plain text, including values the configuration wrapped in <code>secret(...)</code>. Desired normalization keeps secret leaves opaque, as described below. Carina masks them in plan output and stores only a hash in state, but inside the provider they are ordinary strings. Return API errors as typed causes so Carina can bind their text to the provider’s input-secret inventory before rendering. Avoid copying raw attribute values into logs or pending tokens; tokens are written to state. Carina redacts carried context, causes and provider metadata together, including after cloning and nested composition.</p>
+<p>Create, update and data-source input attributes reach the provider in plain text,
+including scalars authored with <code>secret(...)</code> or <code>decrypt(...)</code> directly at a
+resource attribute or a literal map/struct field along its literal path. These
+calls cannot appear in ordinary expressions or provider configuration, and
+cannot wrap a map/list payload. See the
+<a href="/reference/dsl/built-in-functions/#secret">allowed and rejected forms</a>.
+Desired normalization keeps secret leaves opaque, as described below. Carina
+masks them in plan output and stores only a hash in state; the provider receives
+ordinary input values. Return API errors as typed causes so Carina can bind
+their text to the provider’s input-secret inventory before rendering. Avoid
+copying raw attribute values into logs or pending tokens; tokens are written to
+state. Carina redacts carried context, causes and provider metadata together,
+including after cloning and nested composition.</p>
 <h2 id="data-sources">Data sources</h2>
 <p>A schema with <code>kind: SchemaKind::DataSource</code> declares a data source. The host calls <code>read_data_source</code> with the full resource, because a data source has no identifier and is looked up from its input attributes. Return a <code>State</code> with <code>exists</code> and the attributes you found. A provider without data sources returns an error, as <code>widget</code> does.</p>
 <h2 id="other-trait-methods">Other trait methods</h2>

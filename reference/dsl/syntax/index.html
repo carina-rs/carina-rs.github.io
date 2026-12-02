@@ -341,8 +341,10 @@
 <span class="line"><span style="color:#94A3B8">  path</span><span style="color:#FBBF24"> =</span><span style="color:#86EFAC"> 'states/prod/carina.state.json'</span></span>
 <span class="line"><span style="color:#F1F5F9">}</span></span>
 <span class="line"></span></code></pre>
-<p>The repository and explicit branch must already exist. Concrete expressions
-such as <code>env()</code> are accepted; unresolved and secret values are rejected.
+<p>The repository and explicit branch must already exist. Concrete public
+expressions such as <code>env()</code> are accepted; unresolved values are rejected.
+<code>secret()</code> and <code>decrypt()</code> cannot appear in any backend block; they are reserved
+for <a href="/reference/dsl/built-in-functions/#secret">resource attribute positions</a>.
 <code>repository</code> is an <code>owner/repo</code> slug. <code>branch</code> must be non-empty and may contain
 <code>/</code>. <code>path</code> is a non-empty relative repository path with no empty or <code>..</code>
 segments, and cannot end in <code>.lock</code>; <code>&#x3C;path>.lock</code> holds the lease.</p>
