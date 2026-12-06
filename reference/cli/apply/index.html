@@ -102,7 +102,7 @@ produce a fresh saved plan.</p>
 <h2 id="confirmation-flow">Confirmation Flow</h2>
 <p>When <code>--auto-approve</code> is not set, Carina follows this flow:</p>
 <ol>
-<li>Refreshes state from the cloud provider for all managed resources and reads data sources whose inputs are available; reads depending on new or unresolved resources are deferred to apply execution</li>
+<li>Refreshes state from the cloud provider for all managed resources and reads data sources whose inputs are available; reads depending on new or unresolved resources, or on resources this plan replaces, are deferred to apply execution</li>
 <li>Computes and displays the execution plan</li>
 <li>If no changes are needed, prints “No changes needed.” and exits</li>
 <li>Prompts: “Do you want to perform these actions?”</li>
@@ -111,7 +111,7 @@ produce a fresh saved plan.</p>
 <li>Saves the final state to the backend</li>
 <li>Prints a summary of results</li>
 </ol>
-<p>When <code>carina apply</code> creates a plan directly from a configuration directory, it reads data sources whose inputs are available and defers reads depending on new or unresolved resources to apply execution. Likewise, <code>carina plan --refresh=false</code> skips only managed-resource refresh before writing a saved plan; it preserves this data-source read and deferral behavior.</p>
+<p>When <code>carina apply</code> creates a plan directly from a configuration directory, it reads data sources whose inputs are available and defers reads depending on new or unresolved resources, or on resources the plan replaces, to apply execution, where they run after the replacement is created. Likewise, <code>carina plan --refresh=false</code> skips only managed-resource refresh before writing a saved plan; it preserves this data-source read and deferral behavior.</p>
 <h2 id="progress-output">Progress Output</h2>
 <p>When stderr is a terminal, Carina shows a spinner for each running effect. Otherwise (for example in CI), it prints plain lines without colors or cursor movement. In plain mode, an effect that is still running after 30 seconds without printing anything gets a line such as <code>… Still running: Create aws.acm.Certificate cert [1m 30s elapsed]</code>, repeated every 30 seconds, so a long create does not look stalled. An effect that reports its own wait progress gets this line only after 60 seconds of silence. The same applies to <code>carina destroy</code> and <code>carina state refresh</code>.</p>
 <h2 id="error-handling">Error Handling</h2>

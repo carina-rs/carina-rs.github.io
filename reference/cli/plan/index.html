@@ -147,7 +147,7 @@ supplied the state; run <code>carina init --migrate-state</code> before applying
 <p>This is useful in CI pipelines to detect mutating execution-plan effects without parsing output.</p>
 <h3 id="--refresh-bool"><code>--refresh &#x3C;BOOL></code></h3>
 <p>Refresh managed-resource state from the cloud provider before planning. Defaults to <code>true</code>.</p>
-<p>When set to <code>false</code>, Carina uses cached state for managed resources and prints a warning. Data-source reads are independent of this flag: available inputs are queried, while reads depending on new or unresolved resources are deferred to apply. The plan may not reflect the actual managed infrastructure.</p>
+<p>When set to <code>false</code>, Carina uses cached state for managed resources and prints a warning. Data-source reads are independent of this flag: available inputs are queried, while reads depending on new or unresolved resources, or on resources the plan replaces, are deferred to apply. The plan may not reflect the actual managed infrastructure.</p>
 <pre class="astro-code carina-dark" style="background-color:#1e293b;color:#f1f5f9; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#F1F5F9">carina </span><span style="color:#86EFAC">plan</span><span style="color:#86EFAC"> --refresh=false</span></span>
 <span class="line"></span></code></pre>
 <h3 id="--json"><code>--json</code></h3>
