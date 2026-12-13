@@ -224,8 +224,15 @@ force-unlocks or deletes in the same window, matching bytes are treated as our
 write even if the PUT recreated a deleted path. Subsequent state writes still
 carry a SHA precondition, so one of the competing writers loses.</p>
 <h3 id="cancellation-cleanup-limits">Cancellation cleanup limits</h3>
-<p>The first shutdown signal stops new provider work and lets in-flight work drain.
-The second signal prioritizes state and lock cleanup and starts these limits:</p>
+<p>If no cleanup is in progress when the first shutdown signal (SIGINT or
+SIGTERM) arrives, Carina exits immediately with code 130. This covers <code>plan</code>,
+<code>validate</code>, provider loading and compilation, and <code>apply</code>/<code>destroy</code> before they
+touch state. Cleanup is in progress while a state lock is held, during a
+<code>--lock=false</code> apply, destroy or refresh, during apply’s state storage
+bootstrap, and during <code>init --migrate-state</code>.</p>
+<p>While cleanup is in progress, the first signal stops new provider work and lets
+in-flight work drain. The second signal prioritizes state and lock cleanup and
+starts these limits:</p>
 <div class="table-scroll">
 
 

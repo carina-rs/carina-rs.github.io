@@ -150,7 +150,11 @@ supplied the state; run <code>carina init --migrate-state</code> before applying
 
 
 
-<table><thead><tr><th>Exit code</th><th>Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>No mutating execution-plan effects; export/directive-only changes may still exist</td></tr><tr><td><code>1</code></td><td>Error occurred</td></tr><tr><td><code>2</code></td><td>Mutating execution-plan effects are present (only with <code>--detailed-exitcode</code>)</td></tr></tbody></table></div>
+
+
+
+
+<table><thead><tr><th>Exit code</th><th>Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>No mutating execution-plan effects; export/directive-only changes may still exist</td></tr><tr><td><code>1</code></td><td>Error occurred</td></tr><tr><td><code>2</code></td><td>Mutating execution-plan effects are present (only with <code>--detailed-exitcode</code>)</td></tr><tr><td><code>130</code></td><td>Interrupted by SIGINT or SIGTERM</td></tr></tbody></table></div>
 <p>This is useful in CI pipelines to detect mutating execution-plan effects without parsing output.</p>
 <h3 id="--refresh-bool"><code>--refresh &#x3C;BOOL></code></h3>
 <p>Refresh managed-resource state from the cloud provider before planning. Defaults to <code>true</code>.</p>
