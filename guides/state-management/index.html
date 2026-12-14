@@ -113,7 +113,8 @@ parameters.</p>
 <p>To delete an auto-created state bucket, use:</p>
 <pre class="astro-code carina-dark" style="background-color:#1e293b;color:#f1f5f9; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#F1F5F9">carina </span><span style="color:#86EFAC">state</span><span style="color:#86EFAC"> bucket-delete</span><span style="color:#FBBF24"> &#x3C;</span><span style="color:#86EFAC">bucket-nam</span><span style="color:#F1F5F9">e</span><span style="color:#FBBF24">></span><span style="color:#86EFAC"> --force</span></span>
 <span class="line"></span></code></pre>
-<p>This is a destructive operation that removes the bucket and all state history.</p>
+<p>This is a destructive operation that removes the bucket and every object and object version in it, including all state history.
+If the command is interrupted while emptying the bucket, the bucket is left partly emptied (the state file may already be gone), and running the same command again finishes the deletion.</p>
 <h2 id="configuring-the-github-backend">Configuring the GitHub backend</h2>
 <p>Store state in an existing GitHub.com repository and branch:</p>
 <pre class="astro-code carina-dark" style="background-color:#1e293b;color:#f1f5f9; overflow-x: auto;" tabindex="0" data-language="crn"><code><span class="line"><span style="color:#FBBF24">backend</span><span style="color:#94A3B8"> github</span><span style="color:#F1F5F9"> {</span></span>
