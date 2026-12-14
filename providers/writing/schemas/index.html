@@ -36,8 +36,11 @@
 <p>Return this witness from <code>provider_config_attribute_types</code>. The existing
 <code>ValidatedConfigSchema::validate(map_of_types)</code> constructor explicitly declares
 all entries Public. Public attributes keep their existing omission behavior.
-A Required secret must be supplied; an Optional secret may be omitted. There
-are no declared default environment variables in this format.</p>
+A Required secret must be supplied or have agreed defaults; an Optional secret may
+be omitted. Use <code>credentials: { api_token: ["ACME_TOKEN", "ACME_TOKEN_FALLBACK"] }</code>
+in <code>export_provider!</code> to declare ordered default names. Every declared attribute
+must exist in this schema and be Secret. The host checks this before validation
+callbacks. Without a section entry, Required omission remains an error.</p>
 <p>Users supply secret configuration as a direct <code>env("NAME")</code>. Literals,
 interpolations, references and other calls are rejected at that attribute’s
 position. <code>env</code> needs one plain string literal argument. <code>secret()</code> and
