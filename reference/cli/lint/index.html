@@ -33,6 +33,7 @@
 <li>Mixed tag key styles</li>
 <li>Duplicate declarations, including inside imported modules</li>
 </ul>
+<p>The <code>List&#x3C;Struct></code> block-syntax check needs provider schemas. Run <a href="/reference/cli/init/"><code>carina init</code></a> to install the providers. <a href="/reference/cli/fmt/"><code>carina fmt</code></a> does not apply this suggestion and keeps list literals and blocks as written.</p>
 <h2 id="output">Output</h2>
 <p>Each finding is printed as <code>warning: &#x3C;file>:&#x3C;line>  &#x3C;message></code>. If any warning is found, <code>lint</code> exits with code <code>1</code>; otherwise it prints “No lint warnings found.”</p>
 <pre class="astro-code carina-dark" style="background-color:#1e293b;color:#f1f5f9; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>warning: main.crn:9  Duplicate attribute 'name' (first defined on line 8). The last value will be used.</span></span>

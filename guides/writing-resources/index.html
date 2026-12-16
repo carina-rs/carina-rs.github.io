@@ -122,6 +122,7 @@
 <span class="line"><span style="color:#F1F5F9">  }</span></span>
 <span class="line"><span style="color:#F1F5F9">}</span></span>
 <span class="line"></span></code></pre>
+<p>The list form <code>attr = [{ ... }]</code> is also accepted. <code>carina lint</code> suggests the block form, and <code>carina fmt</code> keeps whichever form you wrote.</p>
 <h2 id="local-let-bindings-inside-blocks">Local <code>let</code> bindings inside blocks</h2>
 <p>You can define local variables inside a resource block with <code>let</code>. These are scoped to the block and are <strong>not</strong> sent to the provider:</p>
 <pre class="astro-code carina-dark" style="background-color:#1e293b;color:#f1f5f9; overflow-x: auto;" tabindex="0" data-language="crn"><code><span class="line"><span style="color:#FEF9C3">awscc.ec2.Vpc</span><span style="color:#F1F5F9"> {</span></span>

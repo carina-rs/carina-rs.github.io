@@ -113,6 +113,7 @@
 <p>DSL keywords (<code>provider</code>, <code>let</code>, <code>fn</code>, <code>for</code>, <code>if</code>, …) are intentionally <strong>not</strong> emitted as semantic tokens — the bundled TextMate grammar handles them with finer-grained scopes (#1948).</p>
 <h2 id="document-formatting">Document formatting</h2>
 <p>The LSP supports formatting <code>.crn</code> files. In VS Code, use <strong>Format Document</strong> (Shift+Alt+F). The formatter aligns attributes and applies consistent indentation.</p>
+<p>Formatting uses only the document text and does not need provider schemas or <code>carina init</code>. It keeps list literals and nested blocks in the syntax you wrote, matching <code>carina fmt</code>.</p>
 <p>You can also format from the CLI:</p>
 <pre class="astro-code carina-dark" style="background-color:#1e293b;color:#f1f5f9; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#64748B"># Format all .crn files in the current directory</span></span>
 <span class="line"><span style="color:#F1F5F9">carina </span><span style="color:#86EFAC">fmt</span></span>
