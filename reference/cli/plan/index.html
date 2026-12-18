@@ -323,7 +323,7 @@ and an update changes only the keys sent to the API. Omitting an element does
 not delete or reset its remote value. When a provider declares this behavior,
 Carina shows an authored key removed from configuration as a release instead of
 as a misleading deletion:</p>
-<pre class="astro-code carina-dark" style="background-color:#1e293b;color:#f1f5f9; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>! target_group_attributes["stickiness.enabled"]: left as 'true' (AWS does not revert omitted keys; write the default value to revert)</span></span>
+<pre class="astro-code carina-dark" style="background-color:#1e293b;color:#f1f5f9; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>! target_group_attributes["stickiness.enabled"]: left as 'true' (the provider does not revert omitted keys; write the default value to revert)</span></span>
 <span class="line"><span></span></span></code></pre>
 <p>Applying a release makes no provider API call for that key. It only stops
 treating the element as authored in Carina state, so later plans hide it in the
