@@ -554,7 +554,7 @@ comparison; a temporary failure keeps the message
 <p><code>update</code> and <code>delete</code> can also return pending with a token and <code>poll_after_secs</code>. The host then calls <code>poll_update</code> or <code>poll_delete</code> with the original request until the operation finishes or the resource’s time budget runs out. <code>poll_update</code> receives the same <code>PollRequest</code> finality as <code>poll_create</code>, and update continuations use <code>Pending::new(token, poll_after_secs)</code>. The update token implements <code>PhasedToken</code>, and <code>Pending::phase()</code> derives its phase from that token. There is no writable phase field or separate read-back constructor, so preserving or rebuilding the same continuation cannot change its phase. Delete uses the separate phase-less <code>PendingDelete</code> type, so it cannot express read-back. The token rules are the same as for create. A provider that finishes every update and delete in one call sets the token types to <code>Never</code>, as this one does.</p>
 <h2 id="secrets">Secrets</h2>
 <p>Create, update and data-source input attributes reach the provider in plain text,
-including scalars authored with <code>secret(...)</code> or <code>decrypt(...)</code> directly at a
+including scalars authored with <code>secret(...)</code> directly at a
 resource attribute or a literal map/struct field along its literal path. These
 calls cannot appear in ordinary expressions or provider configuration, and
 cannot wrap a map/list payload. See the

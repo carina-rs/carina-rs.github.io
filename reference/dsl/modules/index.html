@@ -83,7 +83,7 @@ inferred. Handles identify resources in the current expanded graph and never
 cross a state boundary. Export an identity value such as
 <code>aws.ec2.Vpc.Id</code> instead.</p>
 <h2 id="secrets-in-modules-and-exports">Secrets in Modules and Exports</h2>
-<p>Write <code>secret()</code> or <code>decrypt()</code> at the resource attribute that consumes the
+<p>Write <code>secret()</code> or <code>secret(instance.function(...))</code> at the resource attribute that consumes the
 input, including literal map/struct fields along that attribute’s literal path.
 Calls at module arguments, argument defaults, module <code>attributes</code> outputs or
 root <code>exports</code> are validation errors. Reading an attribute authored with either

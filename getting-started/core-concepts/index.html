@@ -69,7 +69,7 @@
 <p>The workflow is always:</p>
 <ol>
 <li><strong>Init</strong> — <code>carina init</code> installs the provider plugins the configuration declares</li>
-<li><strong>Validate</strong> — <code>carina validate</code> checks syntax and schema without provider API calls; configurations that evaluate <code>decrypt()</code> also call AWS KMS</li>
+<li><strong>Validate</strong> — <code>carina validate</code> checks syntax and schema without executing provider functions or resource operations</li>
 <li><strong>Plan</strong> — <code>carina plan</code> computes the diff between desired state (<code>.crn</code> files) and current state</li>
 <li><strong>Apply</strong> — <code>carina apply</code> executes the plan</li>
 </ol>

@@ -218,7 +218,7 @@ make a pending public reference available during validation.</p>
 
 
 
-<table><thead><tr><th>Function</th><th>Signature</th><th>Description</th></tr></thead><tbody><tr><td><code>env</code></td><td><code>env(name) -> String</code></td><td>Reads an environment variable as an ordinary string</td></tr><tr><td><code>secret</code></td><td><code>secret(value)</code></td><td>Protects a scalar resource attribute or literal map/struct field; state stores a hash</td></tr><tr><td><code>decrypt</code></td><td><code>decrypt(ciphertext, key?)</code></td><td>Decrypts with host-side AWS KMS at the same allowed positions; state stores a hash</td></tr></tbody></table></div>
+<table><thead><tr><th>Function</th><th>Signature</th><th>Description</th></tr></thead><tbody><tr><td><code>env</code></td><td><code>env(name) -> String</code></td><td>Reads an environment variable as an ordinary string</td></tr><tr><td><code>secret</code></td><td><code>secret(value)</code></td><td>Protects a scalar resource attribute or literal map/struct field; state stores a hash</td></tr><tr><td>Provider functions</td><td><code>secret(instance.function(arguments...))</code></td><td>Calls a declared provider function and protects its result</td></tr></tbody></table></div>
 <p><code>env()</code> returns an ordinary string that can appear in diagnostics and plan output.
 An environment variable that must stay hidden is written <code>secret(env('NAME'))</code>
 directly at the consuming resource attribute. With <code>provider mock {}</code>:</p>
@@ -228,15 +228,16 @@ directly at the consuming resource attribute. With <code>provider mock {}</code>
 <span class="line"><span style="color:#F1F5F9">}</span></span>
 <span class="line"></span></code></pre>
 <p>Only complete resource attribute values and literal map/struct field values
-along the attribute’s literal path may call <code>secret()</code> or <code>decrypt()</code>, including
+along the attribute’s literal path may call <code>secret()</code>, including
 fields in literal lists of structs. An ordinary <code>let</code> value, module value
 argument/output, export, provider configuration, function argument/body or
-enclosing expression cannot contain either call. Secret-authored attributes and nodes containing them cannot
+enclosing expression cannot contain <code>secret()</code>. Secret-authored attributes and nodes containing them cannot
 be read; move reusable public parts into a <code>let</code>. A map/list payload fails at
 validation when its type is known, otherwise during planning before live or
 saved-plan apply can mutate a provider.</p>
 <p>See the <a href="/reference/dsl/built-in-functions/#secret">security function reference</a>
 for allowed and rejected <code>.crn</code> examples with measured validation errors.</p>
+<p>Provider function calls, for example <code>secret(aws.kms.decrypt('...'))</code>, must be the whole payload of <code>secret()</code>. Their arguments must be public and known at validate time; data-source attributes and upstream-state exports are rejected even if a value is available. <code>decrypt()</code> is no longer built in, and the name remains reserved for function definitions. Carina checks the declaration, argument count and types when the provider schema is available. Plan and live apply call the initialized instance; applying a saved plan calls it again and verifies the saved secret hash. Validate, destroy and state refresh do not execute provider functions. See <a href="/reference/dsl/built-in-functions/#provider-functions">provider functions</a>.</p>
 <h2 id="user-defined-functions">User-defined functions</h2>
 <p>Define reusable logic with the <code>fn</code> keyword:</p>
 <pre class="astro-code carina-dark" style="background-color:#1e293b;color:#f1f5f9; overflow-x: auto;" tabindex="0" data-language="crn"><code><span class="line"><span style="color:#FBBF24">fn</span><span style="color:#94A3B8"> tag_name</span><span style="color:#F1F5F9">(</span><span style="color:#94A3B8">env</span><span style="color:#F1F5F9">: String, </span><span style="color:#94A3B8">service</span><span style="color:#F1F5F9">: String): String {</span></span>
