@@ -28,7 +28,7 @@ with <code>carina-backend.lock</code>. While a backend migration is pending, <co
 <code>show</code>, and <code>lookup</code> print a warning to stderr and read the locked old backend.
 An explicit <code>--state-url</code> bypasses project backend resolution and reads exactly
 the supplied URL.</p>
-<p>Full-state commands accept state v22 and convert v21 on read; see
+<p>Full-state commands write state v23 and accept v21 through v23, upgrading older readable versions on read; see
 <a href="/guides/state-management/#state-format-upgrades">State format upgrades</a> for
 rewriting older state.</p>
 <h2 id="subcommands">Subcommands</h2>

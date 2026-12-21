@@ -25,7 +25,7 @@
 <p>By default, state is stored locally as <code>carina.state.json</code>. Use <code>backend local { path = '...' }</code> to store it at another local path, and configure the S3 backend for team usage.</p>
 <p><code>apply</code> and <code>destroy</code> checkpoint cumulative state while effects run. After interruption, the last durable checkpoint retains completed work; later work may require recovery. A create with a persisted continuation can be resumed.</p>
 <h3 id="state-format-upgrades">State format upgrades</h3>
-<p>Carina’s full-state commands write state format v22 and convert v21 on read. State at v20 or older must be
+<p>Carina’s full-state commands write state format v23 and upgrade v21 and v22 on read. State at v20 or older must be
 rewritten once with carina v0.15.0: run <code>carina apply</code> or <code>carina state refresh</code>
 with that release, then retry with the current binary. The state body version
 is checked before exports-version validation and resource-row decoding.
@@ -35,6 +35,13 @@ is checked before exports-version validation and resource-row decoding.
 <code>pending_removals</code> as field paths without list indices. When reading v21, each
 <code>whole-value</code> authoring node becomes <code>leaf</code> and its pending paths move to
 <code>pending_removals</code>, prefixed by the node’s path.</p>
+<p>In-flight creates record the prefix-generated names sent to the provider in
+<code>envelope.issued_names</code>. A resend reuses those names when the configured prefixes
+still match. Older state without that record keeps its earlier behavior and
+generates new names on resend.</p>
+<p>Outcome-unknown creates retain the same sent names in <code>issued_names</code>, including
+when the provider call was cancelled. The recovery hint includes those names
+and redacts secret values. Older rows without a record keep the earlier hint.</p>
 <p>Current and deposed dependency metadata and persisted <code>depends_on</code> directives
 store complete managed resource IDs. Current instances distinguish applied
 resources, resumable creates, missing identifiers, deposed-only rows, and
@@ -432,7 +439,7 @@ as in the example above.</p>
 <span class="line"></span></code></pre>
 <p>Use the original element values to pair old indices with new keys. When the list is known at plan time, a <code>moved</code> block from <code>rs[0]</code> to <code>rs.&#x3C;key></code> carries the existing state row over to the new address. Check <code>carina plan</code>, then apply the moves before removing the blocks. Without moves, concrete children appear as destroy/create, with the existing possible-move hint where matching attributes allow it. Update references from <code>vpcs[0].vpc_id</code> to <code>vpcs['dev'].vpc_id</code>. Non-String or repeated elements require an indexed loop or a rewritten String list; protected values cannot supply keys. Strings that cannot round-trip through state address canonicalization and decomposition also require <code>(i, x)</code> until <a href="https://github.com/carina-rs/carina/issues/4552">carina#4552</a> fixes key escaping. Map-loop keys are unchanged.</p>
 <p>When the iterable is still unknown at plan time, the loop’s existing children are replaced. To preserve the old addresses, keep <code>for (i, x) in list</code>. Materialize and inspect the collection, then switch to value keys and author moves when the list is known at plan time.</p>
-<p>Regenerate saved plans after upgrading. The current saved-plan format is 55; plans from earlier formats, including 54, are rejected. Recreate them with <code>carina plan --out</code>. State uses version 22 and converts v21 on read without requiring a new format 55 plan.</p>
+<p>Regenerate saved plans after upgrading. The current saved-plan format is 55; plans from earlier formats, including 54, are rejected. Recreate them with <code>carina plan --out</code>. State uses version 23 and upgrades v21 and v22 on read without requiring a new format 55 plan.</p>
 <h2 id="removing-resources-from-state">Removing resources from state</h2>
 <p>To stop managing a resource without destroying it in the cloud, use the <code>removed</code> block:</p>
 <pre class="astro-code carina-dark" style="background-color:#1e293b;color:#f1f5f9; overflow-x: auto;" tabindex="0" data-language="crn"><code><span class="line"><span style="color:#FBBF24">removed</span><span style="color:#F1F5F9"> {</span></span>
