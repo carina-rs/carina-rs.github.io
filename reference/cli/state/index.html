@@ -31,6 +31,13 @@ the supplied URL.</p>
 <p>Full-state commands write state v23 and accept v21 through v23, upgrading older readable versions on read; see
 <a href="/guides/state-management/#state-format-upgrades">State format upgrades</a> for
 rewriting older state.</p>
+<p>State v23 records issued create names (<code>envelope.issued_names</code> / <code>issued_names</code>)
+and per-edge kinds in current and deposed <code>dependency_bindings</code>. Missing names
+or dependency kinds in v23 remain explicitly not recorded, as they do after
+upgrading v21/v22. Current writes include dependency kinds;
+<code>directives.depends_on</code> and saved plans keep addresses only.
+<code>carina state refresh</code> records graph-derived kinds even without remote drift.
+A no-op apply writes nothing and does not migrate the state file.</p>
 <h2 id="subcommands">Subcommands</h2>
 <h3 id="list"><code>list</code></h3>
 <p>List all managed resources from the state file.</p>

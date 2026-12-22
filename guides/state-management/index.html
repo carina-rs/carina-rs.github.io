@@ -42,8 +42,22 @@ generates new names on resend.</p>
 <p>Outcome-unknown creates retain the same sent names in <code>issued_names</code>, including
 when the provider call was cancelled. The recovery hint includes those names
 and redacts secret values. Older rows without a record keep the earlier hint.</p>
-<p>Current and deposed dependency metadata and persisted <code>depends_on</code> directives
-store complete managed resource IDs. Current instances distinguish applied
+<p>Current and deposed <code>dependency_bindings</code> store complete managed resource IDs
+and a dependency kind: <code>Value</code>, <code>OrderOnlyThroughWait</code>, or <code>NotRecorded</code>.
+Dependencies decoded from v21/v22 or written by a saved-plan apply are
+<code>NotRecorded</code> and retain conservative ordering. A v23 file written without
+dependency kinds also reads as <code>NotRecorded</code>; current writes always include
+the kind. Unknown kind strings are rejected. Persisted <code>directives.depends_on</code>
+stores addresses only, with no kind, because explicit dependencies only
+control ordering.</p>
+<p>An apply that changes something rewrites every state row in v23. An apply with
+no changes writes nothing, so it does not migrate the state file. Run
+<code>carina state refresh</code> to migrate in that case.
+A live apply records graph-derived dependency kinds; <code>carina state refresh</code>
+rewrites those kinds even when remote values have not changed. If a replacement
+is blocked by unrecorded wait dependencies, run <code>carina state refresh</code> to enable
+the new ordering before planning again. The saved-plan format is unchanged.</p>
+<p>Current instances distinguish applied
 resources, resumable creates, missing identifiers, deposed-only rows, and
 <code>create_outcome_unknown</code> recovery rows. A token-less unknown create may have
 reached the cloud; Carina does not refresh, destroy, or re-create it automatically.
@@ -73,7 +87,7 @@ Host-owned values use a reserved <code>$</code> namespace: canonical enums use <
 and user map keys beginning with <code>$</code> are escaped with one additional <code>$</code>.
 For example, a user <code>$secret</code> key is stored as <code>$$secret</code>.</p>
 <p>Self-contained <code>argon2-legacy:&#x3C;salt-hex>:&#x3C;hash-hex></code> digests remain valid in
-v22 <code>$secret</code> objects. Verification needs no original resource address. A state
+v23 <code>$secret</code> objects. Verification needs no original resource address. A state
 write with matching plaintext replaces this digest with a standard
 <code>$argon2id$...</code> PHC digest containing a fresh random salt and explicit Argon2
 parameters.</p>
