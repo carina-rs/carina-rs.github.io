@@ -48,7 +48,7 @@ A no-op apply writes nothing and does not migrate the state file.</p>
 <span class="line"><span>aws.ec2.Vpc main_vpc</span></span>
 <span class="line"><span>aws.ec2.Subnet public_subnet</span></span>
 <span class="line"><span></span></span></code></pre>
-<p>Rows whose state is not a plain applied resource carry a marker: <code>(no current instance)</code>, <code>(missing provider identifier)</code>, <code>(create in flight since &#x3C;time>)</code>, <code>(create outcome unknown since &#x3C;time>; the create may have reached the cloud)</code>, or <code>(deposed &#x3C;key> &#x3C;identifier>)</code> for a pre-replacement instance pending delete.</p>
+<p>Rows whose state is not a plain applied resource carry a marker: <code>(no current instance)</code>, <code>(missing provider identifier)</code>, <code>(create in flight since &#x3C;time>)</code>, <code>(create outcome unknown since &#x3C;time>; the create may have reached the cloud or been recorded but never sent)</code>, or <code>(deposed &#x3C;key> &#x3C;identifier>)</code> for a pre-replacement instance pending delete.</p>
 <p>Prints “No resources in state.” if the state is empty.</p>
 <h4 id="flags">Flags</h4>
 <div class="table-scroll">
@@ -243,7 +243,7 @@ of the on-disk state format:</p>
 
 
 
-<table><thead><tr><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>applied</code></td><td>A completed current resource instance with a provider identifier.</td></tr><tr><td><code>none</code></td><td>The row has no current instance, but may retain deposed generations.</td></tr><tr><td><code>create_in_flight</code></td><td>The provider accepted a create that has not completed.</td></tr><tr><td><code>create_outcome_unknown</code></td><td>The create may have reached the provider, but no provider identifier or resumable token is known. Its <code>identifier</code> is <code>null</code> and <code>attributes</code> is <code>{}</code>.</td></tr><tr><td><code>missing_identifier</code></td><td>A legacy or malformed current instance has attributes but no provider identifier.</td></tr></tbody></table></div>
+<table><thead><tr><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>applied</code></td><td>A completed current resource instance with a provider identifier.</td></tr><tr><td><code>none</code></td><td>The row has no current instance, but may retain deposed generations.</td></tr><tr><td><code>create_in_flight</code></td><td>The provider accepted a create that has not completed.</td></tr><tr><td><code>create_outcome_unknown</code></td><td>The create was recorded before sending; it may never have been sent or may have reached the provider. No identifier or resumable token is known. Its <code>identifier</code> is <code>null</code> and <code>attributes</code> is <code>{}</code>.</td></tr><tr><td><code>missing_identifier</code></td><td>A legacy or malformed current instance has attributes but no provider identifier.</td></tr></tbody></table></div>
 <p>Strings, numbers, booleans, lists, and maps are emitted as ordinary JSON.
 Canonical enums use their provider API string. Persisted host encodings and
 secret digests are never emitted. A secret or accepted write-only value is
