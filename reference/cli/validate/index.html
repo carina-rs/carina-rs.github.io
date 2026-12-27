@@ -50,6 +50,9 @@
 <li>
 <p><strong>Provider functions</strong> — Requires <code>secret(instance.function(...))</code> as the whole secret payload, a declared provider instance, and arguments known at validate time. Resource outputs, data-source attributes and upstream-state exports are rejected, including through a <code>let</code>. Function declarations, arity and parameter types are checked when the provider schema is available; those checks defer when it cannot be loaded. Validation never executes a provider function.</p>
 </li>
+<li>
+<p><strong><code>moved</code> and <code>import</code> destinations</strong> — Requires the <code>to</code> address of every <code>moved</code> and <code>import</code> block to be a declared resource, including children of loops and modules, and allows only one such block per address across the directory. When a loop’s list is not known yet, a child address of a <code>let</code>-bound loop is accepted and checked again by <code>plan</code> and <code>apply</code>. An address that cannot be judged without state or without the loop’s list is left to <code>plan</code>. State is not read, so a <code>moved</code> block that has already been applied is checked too. See <a href="/guides/state-management/#moving-resources-in-state">moving resources in state</a>.</p>
+</li>
 </ol>
 <h2 id="output">Output</h2>
 <p>On success, Carina prints the number of validated resources and lists each resource ID:</p>
