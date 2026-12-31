@@ -44,17 +44,24 @@ when the provider call was cancelled. The recovery hint includes those names
 and redacts secret values. Older rows without a record keep the earlier hint.</p>
 <p>Current and deposed <code>dependency_bindings</code> store complete managed resource IDs
 and a dependency kind: <code>Value</code>, <code>OrderOnlyThroughWait</code>, or <code>NotRecorded</code>.
-Dependencies decoded from v21/v22 or written by a saved-plan apply are
-<code>NotRecorded</code> and retain conservative ordering. A v23 file written without
-dependency kinds also reads as <code>NotRecorded</code>; current writes always include
-the kind. Unknown kind strings are rejected. Persisted <code>directives.depends_on</code>
+Dependencies decoded from v21/v22 have kind <code>NotRecorded</code> and retain conservative
+ordering. Saved plans also supply desired edges as <code>NotRecorded</code>; retained edges
+are merged using their recorded kinds. A v23 file written without dependency
+kinds also reads as <code>NotRecorded</code>; current writes always include the kind.
+Unknown kind strings are rejected. Persisted <code>directives.depends_on</code>
 stores addresses only, with no kind, because explicit dependencies only
 control ordering.</p>
 <p>An apply that changes something rewrites every state row in v23. An apply with
 no changes writes nothing, so it does not migrate the state file. Run
 <code>carina state refresh</code> to migrate in that case.
-A live apply records graph-derived dependency kinds; <code>carina state refresh</code>
-rewrites those kinds even when remote values have not changed. If a replacement
+A live apply records graph-derived dependency kinds for completed writes and
+unchanged rows. A row whose change failed or was skipped keeps its recorded
+edges, and adds desired edges only when its update was sent to the provider. A row
+that <code>moved</code> transfers into a <code>for</code> over a list known only during apply also keeps
+its recorded edges until a later apply updates it. <code>carina state refresh</code> retains recorded edges and fills
+in missing kinds on edges also present in the configuration. It adds desired value dependencies only
+when fresh provider values prove that every reference-bearing attribute matches
+the final desired value; explicit <code>depends_on</code> edges remain recorded. If a replacement
 is blocked by unrecorded wait dependencies, run <code>carina state refresh</code> to enable
 the new ordering before planning again. The saved-plan format is unchanged.</p>
 <p>Current instances distinguish applied
