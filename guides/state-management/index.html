@@ -404,22 +404,31 @@ and crash-recovery behavior.</p>
 <li><code>id</code> is the cloud provider’s identifier for the existing resource</li>
 </ul>
 <p>Run <code>carina plan</code> to verify the import matches the resource definition, then <code>carina apply</code> to record it in state.</p>
-<p><code>carina plan</code> reports an error when <code>id</code> names an object that the same plan
-deletes. This happens in three cases:</p>
+<p><code>carina plan</code> reports an error when <code>id</code> names an object that something else in
+the same plan or state already claims:</p>
 <ul>
-<li>The object belongs to a resource that is no longer in the configuration, for
-example because its <code>let</code> name changed. Use a
-<a href="#moving-resources-in-state"><code>moved</code> block</a> instead of <code>import</code>, or keep the
-<code>import</code> block and add a <code>removed</code> block for the old name.</li>
-<li>The object belongs to a resource that the plan replaces. Delete the <code>import</code>
-block, give the new definition another <code>let</code> name, and move the old name to
-the address that should keep the object.</li>
+<li>The object belongs to another resource that stays managed. One object recorded
+under two names would be deleted as soon as either name is removed. Delete the
+<code>import</code> block and the new definition. To manage the object under the new name
+instead, take the old resource out of the configuration, define the new one the
+same way, and use a <a href="#moving-resources-in-state"><code>moved</code> block</a> instead of
+<code>import</code>.</li>
+<li>Two <code>import</code> blocks name the same object. Delete one of them together with the
+resource it names.</li>
+<li>The same plan deletes the object, because the resource that owns it is no
+longer in the configuration or has to be replaced. Delete the <code>import</code> block
+and run <code>carina plan</code> again. If that plan still deletes the object, applying it
+loses the object. To give a resource a new name, use a
+<a href="#moving-resources-in-state"><code>moved</code> block</a> instead of <code>import</code>.</li>
 <li>The object is an old generation, marked <code>deposed</code>, that is waiting to be
 deleted after a replacement. It cannot be imported. Delete the <code>import</code> block;
 a later apply then deletes the object.</li>
 </ul>
 <p>The check compares the provider, its instance, the resource type and the
-identifier. It cannot compare an <code>id</code> whose value is known only after apply.</p>
+identifier. It cannot compare an <code>id</code> whose value is known only after apply, and
+it does not notice that two provider instances reach the same account. An
+<code>import</code> block may stay in place after the import, as long as its resource stays
+defined.</p>
 <p><code>apply</code> runs an import before the resources, data sources and <code>wait</code> blocks that read the imported resource. If the import fails, they are skipped.</p>
 <p>An import only records the existing resource; it does not change it. If an attribute in your definition differs from the cloud resource, a resource that reads that attribute gets the value from your definition, and the next <code>carina apply</code> updates the imported resource to match.</p>
 <p>A resource address can be the <code>to</code> of at most one block, counting <code>import</code> and <code>moved</code> blocks together across all files of the directory. <code>carina validate</code> reports a second one, even when two <code>import</code> blocks have the same <code>id</code>. Delete one of the two blocks.</p>
